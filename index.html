@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>小孩積分集點簿</title>
+<meta name="claude:search" content="三位小朋友的積分紀錄表：每評量 1 頁記 1 分，用月曆統計每天得分，並用累積分數兌換獎勵。類似集點卡或獎勵表。">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff0f5;--card:#fffdfe;--ink:#5d3550;--mute:#8d637c;--line:#f3a9c6;--k0:#2368c4;--k1:#c93d68;--k2:#197a55;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#2a1a26;--card:#3a2535;--ink:#ffe9f3;--mute:#d3a9c1;--line:#a85c81;--k0:#78aef5;--k1:#f586a8;--k2:#5fcb9c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#2a1a26;--card:#3a2535;--ink:#ffe9f3;--mute:#d3a9c1;--line:#a85c81;--k0:#78aef5;--k1:#f586a8;--k2:#5fcb9c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Huninn,"PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1{font-size:1.6rem;margin:4px 0 12px}h2{font-size:1.15rem;margin:24px 0 8px}
+button,input{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+.kids{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kid{border:3px solid transparent;border-radius:18px;padding:10px 4px;color:var(--c)}
+.kid b{display:block;font-size:2.4rem;line-height:1.1}.kid[aria-pressed=true]{border-color:var(--c)}
+.box{background:var(--card);border-radius:16px;padding:10px 12px}
+.row{display:flex;align-items:center;gap:8px;padding:6px 0;flex-wrap:wrap}
+.row>span:first-child{flex:1;min-width:110px}
+.row input{width:64px;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.cal small{color:var(--mute)}
+.day{padding:2px 0;min-height:76px;display:flex;flex-direction:column;align-items:center;border-radius:8px;line-height:1.25;font-size:.85rem}
+.day.sel{border:2px solid var(--ink)}.day.today{background:var(--bg)}
+.day i{font-style:normal;color:var(--c);min-height:1.25em}
+.bar{width:100%;height:6px;background:var(--bg);border-radius:3px;overflow:hidden}.bar div{height:100%;background:var(--c)}
+#msg{color:var(--mute);min-height:1.5em;margin:6px 0}
+main{padding-bottom:80px}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+.tabs button{flex:1}.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.check{display:flex;gap:10px;align-items:center;padding:6px 0}.check input{width:22px;height:22px;accent-color:#e8649a}
+body{background-image:radial-gradient(color-mix(in srgb,var(--line) 35%,transparent) 3px,transparent 4px);background-size:28px 28px}
+h1{text-align:center;background:var(--card);border:3px solid var(--line);border-radius:999px;padding:8px}
+h2{display:table;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 16px}
+button{border:2px solid var(--line);border-radius:999px}
+.box{border:3px dashed var(--line);border-radius:24px}
+.kid{border:3px solid var(--line);border-radius:28px}.kid[aria-pressed=true]{border:4px solid var(--c);box-shadow:0 5px 0 var(--line)}
+.row,.check{border-bottom:2px dotted color-mix(in srgb,var(--line) 55%,transparent)}
+.row input{border:2px solid var(--line);border-radius:14px}
+.day{border:2px solid color-mix(in srgb,var(--line) 55%,transparent);border-radius:12px}.day.sel{border:3px solid var(--ink)}
+.bar{height:10px;border:1px solid var(--line);border-radius:9px}
+.tabs{border-top:3px solid var(--line)}
+#chores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:.8rem;padding:8px}
+#chores>div{display:grid;grid-row:span 9;grid-template-rows:subgrid;row-gap:0;align-items:center}
+#chores>div+div{border-left:2px dotted var(--line);padding-left:6px}
+#chores .check{gap:4px;min-height:48px;height:100%}#chores .check input{width:18px;height:18px;flex:none;margin:0}
+@media(max-width:480px){#chores{font-size:.72rem;gap:4px;padding:6px}}
+</style>
+</head>
+<body>
+<main>
+<h1>🌸 小孩積分集點簿 🎀</h1>
+<div id="msg" role="status">讀取紀錄中…</div>
+<div id="p1">
+<div class="kids" id="kids"></div>
+
+<h2 id="dayTitle"></h2>
+<div class="box" id="entry"></div>
+
+<h2>📅 月曆統計</h2>
+<div class="box">
+<div class="nav"><button id="prev">上個月</button><strong id="month"></strong><button id="next">下個月</button></div>
+<div class="cal" id="cal"></div>
+<div id="sum"></div>
+</div>
+
+<h2 id="shopTitle"></h2>
+<div class="box" id="shop"></div>
+<h2>🧾 兌換紀錄</h2>
+<div class="box" id="log"></div>
+</div>
+<div id="p2" hidden>
+<div class="kids" id="payKids"></div>
+<h2 id="payTitle"></h2>
+<div class="nav"><button id="dprev">前一天</button><button id="dtoday">今天</button><button id="dnext">後一天</button></div>
+<div id="chores" class="box"></div>
+<h2 id="payMonth"></h2>
+<div class="box"><div class="nav"><button id="mprev">上個月</button><button id="mnext">下個月</button></div><div class="cal" id="payCal"></div><div id="paySum"></div></div>
+</div>
+</main>
+<nav class="tabs"><button id="t1" aria-pressed="true">🌟 評量積分</button><button id="t2" aria-pressed="false">💰 薪水金</button></nav>
+<script>
+const KIDS=["Julian","hanna","jasmine"], FACE=["🐻","🐰","🐱"];
+const GIFTS=[["🏕️ 露營 2 天 1 夜",250],["🎠 室內遊樂園（全天）",150],["🎁 精選小禮物（1000 元）",100],["🍟 麥當勞分享餐",90],["📷 兒童相機（含記憶卡）",70],["🖨️ 列印筆",50],["🔬 科學模型物理玩具",50],["👨‍👩‍👧 爸爸＆媽媽陪玩 1 小時",40],["✨ 獵魔女團變裝貼紙套組",36],["👩 媽媽陪玩 1 小時",25],["👨 爸爸陪玩 1 小時",25]];
+const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,"0");
+const key=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+let sel=key(new Date()), view=new Date(new Date().getFullYear(),new Date().getMonth(),1), who=0, ask="";
+let months={}, redeems={}, db=null, ready=false, chain=Promise.resolve(), pending={};
+const LS="kidsPoints";
+let chores={};
+const TASKS=["🎒 整理書包","🍚 7 點前吃飯","🛁 8 點前洗澡","🪥 9 點半前剔牙刷牙","🧹 整理房間（+5 元）","🏫 早上 7:40 到校（+5 元）"];
+const pay=b=>((b&15)===15?20:0)+(b&16?5:0)+(b&32?5:0);
+const bits=(k,date)=>Number(chores[KIDS[k]+"_"+date.slice(0,7)]?.days?.[date.slice(8)])||0;
+const payDays=(k,m)=>Object.entries(chores).filter(([id])=>id.startsWith(KIDS[k]+"_"+(m||""))).reduce((s,[,v])=>s+Object.values(v.days||{}).reduce((a,b)=>a+pay(Number(b)),0),0);
+function renderPay(){
+  $("payKids").replaceChildren(...KIDS.map((n,k)=>{
+    const c=color(el("div",null,"kid"),k);c.style.cssText+=";background:var(--card);text-align:center";
+    c.append(FACE[k]+" "+n,el("b",payDays(k)),"💰 累積薪水金（元）");return c}));
+  const [,m,d]=sel.split("-").map(Number);
+  $("payTitle").textContent=`${m} 月 ${d} 日生活任務`;
+  $("chores").replaceChildren(...KIDS.map((n,k)=>{
+    const box=color(el("div"),k), b=bits(k,sel), h=el("strong",`${FACE[k]} ${n}　當天 ${pay(b)} 元`);
+    h.style.color="var(--c)";box.append(h);
+    TASKS.forEach((t,j)=>{
+      if(j===0)box.append(el("div",`四項全達標 +20 元（${[0,1,2,3].filter(x=>b>>x&1).length}/4）`));
+      if(j===4)box.append(el("div","加分任務"));
+      const l=el("label",null,"check"), c=el("input");c.type="checkbox";c.checked=!!(b>>j&1);c.disabled=!ready;
+      c.onchange=()=>{const id=n+"_"+sel.slice(0,7), days={...(chores[id]?.days||{}),[sel.slice(8)]:bits(k,sel)^(1<<j)};chores[id]={days};save("chores",id,{days});render()};
+      l.append(c,t);box.append(l)});
+    return box}));
+  const Y=view.getFullYear(),M=view.getMonth(),mk=Y+"-"+pad(M+1);
+  $("payMonth").textContent=`${Y} 年 ${M+1} 月薪水金`;
+  const cells=[..."日一二三四五六"].map(w=>el("small",w));
+  for(let i=0;i<view.getDay();i++)cells.push(el("span"));
+  for(let n=1;n<=new Date(Y,M+1,0).getDate();n++){
+    const date=mk+"-"+pad(n), x=btn("",()=>{sel=date;render();$("payTitle").scrollIntoView()});
+    x.className="day"+(date===sel?" sel":"");x.append(el("span",n));
+    KIDS.forEach((_,k)=>x.append(color(el("i",pay(bits(k,date))||""),k)));cells.push(x)}
+  $("payCal").replaceChildren(...cells);
+  $("paySum").replaceChildren(...KIDS.map((n,k)=>{const s=color(el("div",`${n}：本月 ${payDays(k,mk)} 元，累計 ${payDays(k)} 元`),k);s.style.color="var(--c)";return s}));
+}
+const moveDay=n=>{const d=new Date(sel+"T12:00");if(n)d.setDate(d.getDate()+n);const t=n?d:new Date();sel=key(t);view=new Date(t.getFullYear(),t.getMonth(),1);render()};
+$("dprev").onclick=()=>moveDay(-1);$("dnext").onclick=()=>moveDay(1);$("dtoday").onclick=()=>moveDay(0);
+$("mprev").onclick=()=>{view.setMonth(view.getMonth()-1);render()};
+$("mnext").onclick=()=>{view.setMonth(view.getMonth()+1);render()};
+[1,2].forEach(i=>$("t"+i).onclick=()=>{[1,2].forEach(j=>{$("p"+j).hidden=i!==j;$("t"+j).setAttribute("aria-pressed",i===j)});scrollTo(0,0)});
+
+const SUBJ=[["c","📖 國語"],["m","🔢 數學"],["o","未分科"]];
+const part=(v,s)=>Number(v&&typeof v==="object"?v[s]:s==="o"?v:0)||0;
+const total=v=>SUBJ.reduce((a,[s])=>a+part(v,s),0);
+const dayVal=(k,date)=>months[KIDS[k]+"_"+date.slice(0,7)]?.days?.[date.slice(8)];
+const pts=(k,date)=>total(dayVal(k,date));
+const subj=(k,m,s)=>Object.values(months[KIDS[k]+"_"+m]?.days||{}).reduce((a,v)=>a+part(v,s),0);
+const earned=(k,m)=>Object.entries(months).filter(([id])=>id.startsWith(KIDS[k]+"_"+(m||""))).reduce((s,[,v])=>s+Object.values(v.days||{}).reduce((a,b)=>a+total(b),0),0);
+const balance=k=>earned(k)-Object.values(redeems).reduce((s,r)=>s+(r.kid===k?GIFTS[r.gift]?.[1]||0:0),0);
+
+function save(col,id,val){
+  if(!db){try{localStorage.setItem(LS,JSON.stringify({months,redeems,chores}))}catch(e){$("msg").textContent="這個瀏覽器無法儲存，關閉後紀錄會消失。"}return}
+  const p=col+"/"+id; pending[p]=(pending[p]||0)+1; $("msg").textContent="儲存中…";
+  chain=chain.then(()=>val?db.doc(p).set(val):db.doc(p).delete())
+    .then(()=>$("msg").textContent="已儲存")
+    .catch(()=>$("msg").textContent="儲存失敗，請重新整理頁面後再記一次。")
+    .finally(()=>pending[p]--);
+}
+function setPts(k,s,n){
+  if(!ready)return;
+  const id=KIDS[k]+"_"+sel.slice(0,7);
+  const old=dayVal(k,sel), val=Object.fromEntries(SUBJ.map(([x])=>[x,part(old,x)]));
+  val[s]=Math.max(0,Math.min(999,Math.floor(n)||0));
+  const days={...(months[id]?.days||{}),[sel.slice(8)]:val};
+  months[id]={days}; save("records",id,{days}); render();
+}
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function btn(text,fn,off){const b=el("button",text);b.onclick=fn;b.disabled=!!off;return b}
+const color=(e,k)=>(e.style.setProperty("--c",`var(--k${k})`),e);
+
+function render(){
+  renderPay();
+  $("kids").replaceChildren(...KIDS.map((n,k)=>{
+    const b=color(btn("",()=>{who=k;ask="";render()}),k);b.className="kid";b.setAttribute("aria-pressed",who===k);
+    b.append(FACE[k]+" "+n,el("b",balance(k)),"⭐ 可用積分");return b}));
+  const [y,m,d]=sel.split("-").map(Number);
+  $("dayTitle").textContent=`${m} 月 ${d} 日評量頁數（1 頁 = 1 分）`;
+  $("entry").replaceChildren(...KIDS.map((n,k)=>{
+    const box=color(el("div"),k), name=el("strong",`${FACE[k]} ${n}　當天 ${pts(k,sel)} 分`);name.style.color="var(--c)";box.append(name);
+    SUBJ.forEach(([s,label])=>{
+      const v=part(dayVal(k,sel),s);
+      if(s==="o"&&!v)return;
+      const r=el("div",null,"row"), i=el("input");
+      i.type="number";i.min=0;i.value=v;i.disabled=!ready;i.setAttribute("aria-label",n+" "+label+"頁數");i.onchange=()=>setPts(k,s,+i.value);
+      const t=el("span",label);t.style.minWidth="56px";
+      r.append(t,btn("−1",()=>setPts(k,s,v-1),!ready||!v),i,btn("+1",()=>setPts(k,s,v+1),!ready),btn("+5",()=>setPts(k,s,v+5),!ready));box.append(r)});
+    return box}));
+
+  const Y=view.getFullYear(),M=view.getMonth(),mk=Y+"-"+pad(M+1),today=key(new Date());
+  $("month").textContent=`${Y} 年 ${M+1} 月`;
+  const cells=[..."日一二三四五六"].map(w=>el("small",w));
+  for(let i=0;i<view.getDay();i++)cells.push(el("span"));
+  for(let n=1;n<=new Date(Y,M+1,0).getDate();n++){
+    const date=mk+"-"+pad(n);
+    const b=btn("",()=>{sel=date;render();$("dayTitle").scrollIntoView({block:"nearest"})});
+    b.className="day"+(date===sel?" sel":"")+(date===today?" today":"");b.append(el("span",n));
+    KIDS.forEach((_,k)=>b.append(color(el("i",pts(k,date)||""),k)));cells.push(b)}
+  $("cal").replaceChildren(...cells);
+  $("sum").replaceChildren(el("div","本月合計（月曆每格由上到下：Julian、hanna、jasmine）"),...KIDS.map((n,k)=>{
+    const [c,m,o]=SUBJ.map(([x])=>subj(k,mk,x));
+    const s=color(el("div",`${n}：${c+m+o} 分（國語 ${c}、數學 ${m}${o?`、未分科 ${o}`:""}）`),k);s.style.color="var(--c)";return s}));
+
+  const have=balance(who);
+  $("shopTitle").textContent=`${KIDS[who]} 兌換獎勵`;
+  $("shop").replaceChildren(...GIFTS.map(([name,cost],g)=>{
+    const r=color(el("div",null,"row"),who), bar=el("div",null,"bar"), fill=el("div");
+    fill.style.width=Math.max(0,Math.min(100,have/cost*100))+"%";bar.append(fill);
+    const a=who+"-"+g;
+    r.append(el("span",name),el("span",cost+" 分"),btn(have<cost?`還差 ${cost-have} 分`:ask===a?"再按一次確認":"兌換",()=>{
+      if(ask!==a){ask=a;return render()}
+      const id="r"+Date.now(), v={kid:who,gift:g,date:key(new Date())};
+      redeems[id]=v;ask="";save("redeems",id,v);render()},!ready||have<cost),bar);return r}));
+
+  const list=Object.entries(redeems).sort((a,b)=>b[0].localeCompare(a[0]));
+  $("log").replaceChildren(...(list.length?list.map(([id,v])=>{
+    const r=el("div",null,"row");
+    r.append(el("span",`${v.date}　${KIDS[v.kid]}　${GIFTS[v.gift]?.[0]}（${GIFTS[v.gift]?.[1]} 分）`),btn(ask===id?"再按一次取消兌換":"取消",()=>{
+      if(ask!==id){ask=id;return render()}
+      delete redeems[id];ask="";save("redeems",id,null);render()},!ready));return r}):[el("div","還沒有兌換紀錄。集滿分數後按「兌換」就會記在這裡。")]));
+}
+$("prev").onclick=()=>{view.setMonth(view.getMonth()-1);render()};
+$("next").onclick=()=>{view.setMonth(view.getMonth()+1);render()};
+
+(async()=>{
+  render();
+  try{db=window.claude?await window.claude.use("db"):null}catch(e){db=null}
+  if(!db){
+    try{const s=JSON.parse(localStorage.getItem(LS));if(s){months=s.months||{};redeems=s.redeems||{};chores=s.chores||{}}}catch(e){}
+    ready=true;$("msg").textContent="紀錄只存在這台裝置的瀏覽器。";return render();
+  }
+  const got={};
+  const timer=setTimeout(()=>$("msg").textContent="讀取較久，請檢查網路後重新整理。",10000);
+  const watch=(col,target)=>db.collection(col).onSnapshot(s=>{
+    const seen=new Set();
+    s.docs.forEach(d=>{seen.add(d.id);if(!pending[col+"/"+d.id])target[d.id]={...d.data()}});
+    Object.keys(target).forEach(id=>{if(!seen.has(id)&&!pending[col+"/"+id])delete target[id]});
+    if(!s.metadata?.fromCache)got[col]=true;
+    if(!ready&&got.records&&got.redeems&&got.chores){ready=true;clearTimeout(timer);$("msg").textContent=""}
+    render();
+  },()=>$("msg").textContent="無法讀取紀錄，請重新整理頁面。");
+  watch("records",months);watch("redeems",redeems);watch("chores",chores);
+})();
+</script>
+</body>
+</html>
