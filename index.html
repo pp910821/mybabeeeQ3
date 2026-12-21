@@ -8,8 +8,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#fff0f5;--card:#fffdfe;--ink:#5d3550;--mute:#8d637c;--line:#f3a9c6;--k0:#2368c4;--k1:#c93d68;--k2:#197a55;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#2a1a26;--card:#3a2535;--ink:#ffe9f3;--mute:#d3a9c1;--line:#a85c81;--k0:#78aef5;--k1:#f586a8;--k2:#5fcb9c}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#2a1a26;--card:#3a2535;--ink:#ffe9f3;--mute:#d3a9c1;--line:#a85c81;--k0:#78aef5;--k1:#f586a8;--k2:#5fcb9c}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Huninn,"PingFang TC","Microsoft JhengHei",sans-serif}
 main{max-width:720px;margin:auto;padding:16px}
@@ -47,8 +45,10 @@ button{border:2px solid var(--line);border-radius:999px}
 .day{border:2px solid color-mix(in srgb,var(--line) 55%,transparent);border-radius:12px}.day.sel{border:3px solid var(--ink)}
 .bar{height:10px;border:1px solid var(--line);border-radius:9px}
 .tabs{border-top:3px solid var(--line)}
-#chores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:.8rem;padding:8px}
-#chores>div{display:grid;grid-row:span 9;grid-template-rows:subgrid;row-gap:0;align-items:center}
+#entry>div{background:var(--card);border:3px solid var(--c);border-radius:24px;padding:10px 12px;margin-bottom:12px}
+#entry>div>.row:last-child{border-bottom:0}
+#chores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(11,auto);gap:8px;font-size:.8rem;padding:8px}
+#chores>div{display:grid;grid-row:span 11;grid-template-rows:subgrid;row-gap:0;align-items:center}
 #chores>div+div{border-left:2px dotted var(--line);padding-left:6px}
 #chores .check{gap:4px;min-height:48px;height:100%}#chores .check input{width:18px;height:18px;flex:none;margin:0}
 @media(max-width:480px){#chores{font-size:.72rem;gap:4px;padding:6px}}
@@ -56,13 +56,13 @@ button{border:2px solid var(--line);border-radius:999px}
 </head>
 <body>
 <main>
-<h1>🌸 小孩積分集點簿 🎀</h1>
+<h1 id="head">🌸 評量積分集點簿 🎀</h1>
 <div id="msg" role="status">讀取紀錄中…</div>
 <div id="p1">
 <div class="kids" id="kids"></div>
 
 <h2 id="dayTitle"></h2>
-<div class="box" id="entry"></div>
+<div id="entry"></div>
 
 <h2>📅 月曆統計</h2>
 <div class="box">
@@ -83,26 +83,50 @@ button{border:2px solid var(--line);border-radius:999px}
 <div id="chores" class="box"></div>
 <h2 id="payMonth"></h2>
 <div class="box"><div class="nav"><button id="mprev">上個月</button><button id="mnext">下個月</button></div><div class="cal" id="payCal"></div><div id="paySum"></div></div>
+<h2>🎁 薪水金兌換獎勵</h2>
+<div class="box"><strong>KidZania 職業體驗　$1,400</strong><div id="kzShop"></div><div id="kzLog"></div></div>
+<h2>🏙️ KidZania 介紹</h2>
+<div class="box" style="font-size:.9rem">
+<p><a href="https://taipei.kidzania.com/tw-zh" target="_blank" rel="noopener" style="color:var(--k0)">KidZania Taipei 官網</a>｜<a href="https://taipei.kidzania.com/tw-zh/visit-tips" target="_blank" rel="noopener" style="color:var(--k0)">遊玩指南</a></p>
+<strong>🎟️ 票價（試營運 11/24～12/6 公告價）</strong>
+<div>兒童／學生（3～17 歲）1,400 元<br>成人陪同（18～64 歲）700 元<br>敬老陪同（65 歲以上，符合資格）350 元<br>未滿 3 歲免費</div>
+<p><strong>👨‍👩‍👧 票價組合</strong><br>1 大 1 小：2,100 元<br>2 大 1 小：2,800 元<br>1 大 3 小：4,900 元<br>2 大 3 小：5,600 元</p>
+<p>⚠️ 正式場次與票價請以官方公告為準。兒童一定要有大人陪同。</p>
+<p>📍 台北市南港區經貿二路 131 號（Mitsui Shopping Park LaLaport 南港 5 樓）<br>🕘 試營運時間：平日 09:00–17:00、週末 10:00–18:00<br>👷 近 50 種職業（半導體工程師、中醫師、布袋戲操偶師等），用園區幣 kidZos 賺錢與消費，少數體驗需另外付費（如燒肉職人）<br>🚪 11:00 前商場未營業時，依指示從 1 樓西 1 門排隊上樓<br>👕 穿方便穿脫的衣服，先挑 3 個想玩的賺錢項目</p>
+</div>
 </div>
 </main>
 <nav class="tabs"><button id="t1" aria-pressed="true">🌟 評量積分</button><button id="t2" aria-pressed="false">💰 薪水金</button></nav>
 <script>
-const KIDS=["Julian","hanna","jasmine"], FACE=["🐻","🐰","🐱"];
+const KIDS=["Julian","hanna","jasmine"], FACE=["","",""];
 const GIFTS=[["🏕️ 露營 2 天 1 夜",250],["🎠 室內遊樂園（全天）",150],["🎁 精選小禮物（1000 元）",100],["🍟 麥當勞分享餐",90],["📷 兒童相機（含記憶卡）",70],["🖨️ 列印筆",50],["🔬 科學模型物理玩具",50],["👨‍👩‍👧 爸爸＆媽媽陪玩 1 小時",40],["✨ 獵魔女團變裝貼紙套組",36],["👩 媽媽陪玩 1 小時",25],["👨 爸爸陪玩 1 小時",25]];
+const FREE=[7,9,10];
 const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,"0");
 const key=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 let sel=key(new Date()), view=new Date(new Date().getFullYear(),new Date().getMonth(),1), who=0, ask="";
 let months={}, redeems={}, db=null, ready=false, chain=Promise.resolve(), pending={};
 const LS="kidsPoints";
 let chores={};
-const TASKS=["🎒 整理書包","🍚 7 點前吃飯","🛁 8 點前洗澡","🪥 9 點半前剔牙刷牙","🧹 整理房間（+5 元）","🏫 早上 7:40 到校（+5 元）"];
-const pay=b=>((b&15)===15?20:0)+(b&16?5:0)+(b&32?5:0);
+const TASKS=["🎒 整理書包","🍚 7 點前吃飯","🛁 8 點前洗澡","9 點半前剔牙刷牙","🧹 整理房間（+5 元）","🏫 早上 7:40 到校（+5 元）","🏆 學校發獎狀（+100 元）","💯 考試 100 分（+100 元）"];
+const pay=b=>((b&15)===15?20:0)+(b&16?5:0)+(b&32?5:0)+(b&64?100:0)+(b&128?100:0);
 const bits=(k,date)=>Number(chores[KIDS[k]+"_"+date.slice(0,7)]?.days?.[date.slice(8)])||0;
 const payDays=(k,m)=>Object.entries(chores).filter(([id])=>id.startsWith(KIDS[k]+"_"+(m||""))).reduce((s,[,v])=>s+Object.values(v.days||{}).reduce((a,b)=>a+pay(Number(b)),0),0);
+const KZ=1400;
+const kzList=k=>Object.entries(redeems).filter(([,v])=>v.gift==="kz"&&v.kid===k);
+const money=k=>payDays(k)-KZ*kzList(k).length;
 function renderPay(){
+  $("kzShop").replaceChildren(...KIDS.map((n,k)=>{
+    const r=color(el("div",null,"row"),k), have=money(k), a="kz"+k;
+    r.append(el("span",`${n}（目前 ${have} 元）`),btn(have<KZ?`還差 ${KZ-have} 元`:ask===a?"再按一次確認":"兌換",()=>{
+      if(ask!==a){ask=a;return render()}
+      const id="r"+Date.now(), v={kid:k,gift:"kz",date:key(new Date())};redeems[id]=v;ask="";save("redeems",id,v);render()},!ready||have<KZ));return r}));
+  $("kzLog").replaceChildren(...KIDS.flatMap((n,k)=>kzList(k).map(([id,v])=>{
+    const r=el("div",null,"row");r.append(el("span",`${v.date}　${n}　已兌換（-${KZ} 元）`),btn(ask===id?"再按一次取消兌換":"取消",()=>{
+      if(ask!==id){ask=id;return render()}
+      delete redeems[id];ask="";save("redeems",id,null);render()},!ready));return r})));
   $("payKids").replaceChildren(...KIDS.map((n,k)=>{
     const c=color(el("div",null,"kid"),k);c.style.cssText+=";background:var(--card);text-align:center";
-    c.append(FACE[k]+" "+n,el("b",payDays(k)),"💰 累積薪水金（元）");return c}));
+    c.append(FACE[k]+" "+n,el("b",money(k)),"💰 累積薪水金（元）");return c}));
   const [,m,d]=sel.split("-").map(Number);
   $("payTitle").textContent=`${m} 月 ${d} 日生活任務`;
   $("chores").replaceChildren(...KIDS.map((n,k)=>{
@@ -113,7 +137,9 @@ function renderPay(){
       if(j===4)box.append(el("div","加分任務"));
       const l=el("label",null,"check"), c=el("input");c.type="checkbox";c.checked=!!(b>>j&1);c.disabled=!ready;
       c.onchange=()=>{const id=n+"_"+sel.slice(0,7), days={...(chores[id]?.days||{}),[sel.slice(8)]:bits(k,sel)^(1<<j)};chores[id]={days};save("chores",id,{days});render()};
-      l.append(c,t);box.append(l)});
+      l.append(c,t);
+      if(j===3){const s=el("span");s.style.flex="none";s.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="display:block"><g transform="rotate(-35 12 12)"><rect x="1" y="12" width="22" height="4" rx="2" fill="#3b9ae1"/><path d="M14 12V5M16.500 12V5M19 12V5M21.500 12V5" stroke="#3cc4b0" stroke-width="1.800"/></g></svg>';c.after(s)}
+      box.append(l)});
     return box}));
   const Y=view.getFullYear(),M=view.getMonth(),mk=Y+"-"+pad(M+1);
   $("payMonth").textContent=`${Y} 年 ${M+1} 月薪水金`;
@@ -124,13 +150,13 @@ function renderPay(){
     x.className="day"+(date===sel?" sel":"");x.append(el("span",n));
     KIDS.forEach((_,k)=>x.append(color(el("i",pay(bits(k,date))||""),k)));cells.push(x)}
   $("payCal").replaceChildren(...cells);
-  $("paySum").replaceChildren(...KIDS.map((n,k)=>{const s=color(el("div",`${n}：本月 ${payDays(k,mk)} 元，累計 ${payDays(k)} 元`),k);s.style.color="var(--c)";return s}));
+  $("paySum").replaceChildren(...KIDS.map((n,k)=>{const s=color(el("div",`${n}：本月 ${payDays(k,mk)} 元，累計賺得 ${payDays(k)} 元`),k);s.style.color="var(--c)";return s}));
 }
 const moveDay=n=>{const d=new Date(sel+"T12:00");if(n)d.setDate(d.getDate()+n);const t=n?d:new Date();sel=key(t);view=new Date(t.getFullYear(),t.getMonth(),1);render()};
 $("dprev").onclick=()=>moveDay(-1);$("dnext").onclick=()=>moveDay(1);$("dtoday").onclick=()=>moveDay(0);
 $("mprev").onclick=()=>{view.setMonth(view.getMonth()-1);render()};
 $("mnext").onclick=()=>{view.setMonth(view.getMonth()+1);render()};
-[1,2].forEach(i=>$("t"+i).onclick=()=>{[1,2].forEach(j=>{$("p"+j).hidden=i!==j;$("t"+j).setAttribute("aria-pressed",i===j)});scrollTo(0,0)});
+[1,2].forEach(i=>$("t"+i).onclick=()=>{[1,2].forEach(j=>{$("p"+j).hidden=i!==j;$("t"+j).setAttribute("aria-pressed",i===j)});$("head").textContent=`🌸 ${i===1?"評量積分集點簿":"職業體驗＊薪水集點簿"} 🎀`;scrollTo(0,0)});
 
 const SUBJ=[["c","📖 國語"],["m","🔢 數學"],["o","未分科"]];
 const part=(v,s)=>Number(v&&typeof v==="object"?v[s]:s==="o"?v:0)||0;
@@ -139,7 +165,7 @@ const dayVal=(k,date)=>months[KIDS[k]+"_"+date.slice(0,7)]?.days?.[date.slice(8)
 const pts=(k,date)=>total(dayVal(k,date));
 const subj=(k,m,s)=>Object.values(months[KIDS[k]+"_"+m]?.days||{}).reduce((a,v)=>a+part(v,s),0);
 const earned=(k,m)=>Object.entries(months).filter(([id])=>id.startsWith(KIDS[k]+"_"+(m||""))).reduce((s,[,v])=>s+Object.values(v.days||{}).reduce((a,b)=>a+total(b),0),0);
-const balance=k=>earned(k)-Object.values(redeems).reduce((s,r)=>s+(r.kid===k?GIFTS[r.gift]?.[1]||0:0),0);
+const balance=k=>earned(k)-Object.values(redeems).reduce((s,r)=>s+(r.kid===k&&!FREE.includes(r.gift)?GIFTS[r.gift]?.[1]||0:0),0);
 
 function save(col,id,val){
   if(!db){try{localStorage.setItem(LS,JSON.stringify({months,redeems,chores}))}catch(e){$("msg").textContent="這個瀏覽器無法儲存，關閉後紀錄會消失。"}return}
@@ -199,15 +225,16 @@ function render(){
     const r=color(el("div",null,"row"),who), bar=el("div",null,"bar"), fill=el("div");
     fill.style.width=Math.max(0,Math.min(100,have/cost*100))+"%";bar.append(fill);
     const a=who+"-"+g;
-    r.append(el("span",name),el("span",cost+" 分"),btn(have<cost?`還差 ${cost-have} 分`:ask===a?"再按一次確認":"兌換",()=>{
+    const used=FREE.includes(g)&&Object.values(redeems).some(v=>v.kid===who&&v.gift===g&&v.date.slice(0,7)===key(new Date()).slice(0,7));
+    r.append(el("span",name),el("span",FREE.includes(g)?`滿 ${cost} 分・免費（每月 1 次）`:cost+" 分"),btn(used?"本月已兌換":have<cost?`還差 ${cost-have} 分`:ask===a?"再按一次確認":"兌換",()=>{
       if(ask!==a){ask=a;return render()}
       const id="r"+Date.now(), v={kid:who,gift:g,date:key(new Date())};
-      redeems[id]=v;ask="";save("redeems",id,v);render()},!ready||have<cost),bar);return r}));
+      redeems[id]=v;ask="";save("redeems",id,v);render()},!ready||used||have<cost),bar);return r}));
 
-  const list=Object.entries(redeems).sort((a,b)=>b[0].localeCompare(a[0]));
+  const list=Object.entries(redeems).filter(([,v])=>v.gift!=="kz").sort((a,b)=>b[0].localeCompare(a[0]));
   $("log").replaceChildren(...(list.length?list.map(([id,v])=>{
     const r=el("div",null,"row");
-    r.append(el("span",`${v.date}　${KIDS[v.kid]}　${GIFTS[v.gift]?.[0]}（${GIFTS[v.gift]?.[1]} 分）`),btn(ask===id?"再按一次取消兌換":"取消",()=>{
+    r.append(el("span",`${v.date}　${KIDS[v.kid]}　${GIFTS[v.gift]?.[0]}（${FREE.includes(v.gift)?"免費":GIFTS[v.gift]?.[1]+" 分"}）`),btn(ask===id?"再按一次取消兌換":"取消",()=>{
       if(ask!==id){ask=id;return render()}
       delete redeems[id];ask="";save("redeems",id,null);render()},!ready));return r}):[el("div","還沒有兌換紀錄。集滿分數後按「兌換」就會記在這裡。")]));
 }
