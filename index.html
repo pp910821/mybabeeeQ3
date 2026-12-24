@@ -45,6 +45,13 @@ button{border:2px solid var(--line);border-radius:999px}
 .day{border:2px solid color-mix(in srgb,var(--line) 55%,transparent);border-radius:12px}.day.sel{border:3px solid var(--ink)}
 .bar{height:10px;border:1px solid var(--line);border-radius:9px}
 .tabs{border-top:3px solid var(--line)}
+#dSubmit{width:100%;padding:12px;font-size:1.1rem;background:#e8649a;color:#fff;border-color:#e8649a;margin-bottom:4px}
+.dli{display:block;width:100%;text-align:left;margin-bottom:8px;border-radius:16px;padding:10px 14px}
+.art{background-color:var(--card);border:3px solid var(--line);border-radius:22px;padding:0 16px;margin-top:10px;background-image:repeating-linear-gradient(transparent 0 31px,color-mix(in srgb,var(--line) 45%,transparent) 31px 32px);line-height:32px;font-size:1.05rem;overflow-wrap:anywhere}
+.art h3{margin:0;font-size:1.15rem;line-height:32px;color:var(--c)}.art p{margin:0;white-space:pre-wrap}.art .lab{color:var(--c);font-weight:bold;margin-top:32px}
+.chks{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 10px}.chk{display:flex;align-items:center;gap:4px}.chk input{width:20px;height:20px;accent-color:var(--c)}
+.cells{display:flex;gap:4px;margin:6px 0 12px}.cells button{flex:1;height:32px;padding:0;border-radius:8px;border:2px solid var(--c)}.cells button.on{background:var(--c)}
+#dForm textarea{width:100%;margin-top:6px;min-height:84px;resize:vertical;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:8px;font:inherit;color:var(--ink)}
 #entry>div{background:var(--card);border:3px solid var(--c);border-radius:24px;padding:10px 12px;margin-bottom:12px}
 #entry>div>.row:last-child{border-bottom:0}
 #chores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(11,auto);gap:8px;font-size:.8rem;padding:8px}
@@ -95,8 +102,20 @@ button{border:2px solid var(--line);border-radius:999px}
 <p>📍 台北市南港區經貿二路 131 號（Mitsui Shopping Park LaLaport 南港 5 樓）<br>🕘 試營運時間：平日 09:00–17:00、週末 10:00–18:00<br>👷 近 50 種職業（半導體工程師、中醫師、布袋戲操偶師等），用園區幣 kidZos 賺錢與消費，少數體驗需另外付費（如燒肉職人）<br>🚪 11:00 前商場未營業時，依指示從 1 樓西 1 門排隊上樓<br>👕 穿方便穿脫的衣服，先挑 3 個想玩的賺錢項目</p>
 </div>
 </div>
+<div id="p3" hidden>
+<div id="dRead" hidden></div>
+<div id="dWrite">
+<div class="kids" id="dKids"></div>
+<h2 id="dTitle"></h2>
+<div class="nav"><button id="gprev">前一天</button><button id="gtoday">今天</button><button id="gnext">後一天</button></div>
+<div id="dForm"></div>
+<button id="dSubmit">📤 提交日記</button>
+<h2 id="dListT"></h2>
+<div id="dList"></div>
+</div>
+</div>
 </main>
-<nav class="tabs"><button id="t1" aria-pressed="true">🌟 評量積分</button><button id="t2" aria-pressed="false">💰 薪水金</button></nav>
+<nav class="tabs"><button id="t1" aria-pressed="true">🌟 評量積分</button><button id="t2" aria-pressed="false">💰 薪水金</button><button id="t3" aria-pressed="false">💗 情緒日記</button></nav>
 <script>
 const KIDS=["Julian","hanna","jasmine"], FACE=["","",""];
 const GIFTS=[["🏕️ 露營 2 天 1 夜",250],["🎠 室內遊樂園（全天）",150],["🎁 精選小禮物（1000 元）",100],["🍟 麥當勞分享餐",90],["📷 兒童相機（含記憶卡）",70],["🖨️ 列印筆",50],["🔬 科學模型物理玩具",50],["👨‍👩‍👧 爸爸＆媽媽陪玩 1 小時",40],["✨ 獵魔女團變裝貼紙套組",36],["👩 媽媽陪玩 1 小時",25],["👨 爸爸陪玩 1 小時",25]];
@@ -111,6 +130,81 @@ const TASKS=["🎒 整理書包","🍚 7 點前吃飯","🛁 8 點前洗澡","9 
 const pay=b=>((b&15)===15?20:0)+(b&16?5:0)+(b&32?5:0)+(b&64?100:0)+(b&128?100:0);
 const bits=(k,date)=>Number(chores[KIDS[k]+"_"+date.slice(0,7)]?.days?.[date.slice(8)])||0;
 const payDays=(k,m)=>Object.entries(chores).filter(([id])=>id.startsWith(KIDS[k]+"_"+(m||""))).reduce((s,[,v])=>s+Object.values(v.days||{}).reduce((a,b)=>a+pay(Number(b)),0),0);
+let diary={},reading="";
+const FIELDS=[["a","😮 發生什麼",""],["b","💗 我感受什麼","我的心情是…"],["c","👩 媽媽處理的方式",""]];
+const dget=(k,date)=>diary[KIDS[k]+"_"+date.slice(0,7)]?.days?.[date.slice(8)]||{};
+const wrote=x=>!!(x&&(x.a||x.b||x.c||x.i||x.k||(x.e&&x.e.length)));
+const dcount=(k,mk)=>Object.entries(diary).filter(([id])=>id.startsWith(KIDS[k]+"_"+mk)).reduce((s,[,v])=>s+Object.values(v.days||{}).filter(wrote).length,0);
+const EMO=["生氣","委屈","難過","焦慮","煩躁","失望","說不清"];
+function updDay(p){const id=KIDS[who]+"_"+sel.slice(0,7), days={...(diary[id]?.days||{}),[sel.slice(8)]:{...dget(who,sel),...p}};diary[id]={days};save("diary",id,{days});diaryMeta()}
+function feelBox(){
+  const box=color(el("div",null,"box"),who), cur=()=>dget(who,sel);
+  box.style.cssText+=";border-color:var(--c);border-style:solid;margin-bottom:10px";
+  const w=el("div",null,"chks");
+  EMO.forEach(n=>{const l=el("label",null,"chk"),c=el("input");c.type="checkbox";c.checked=(cur().e||[]).includes(n);c.disabled=!ready;
+    c.onchange=()=>{const s=new Set(cur().e||[]);c.checked?s.add(n):s.delete(n);updDay({e:EMO.filter(x=>s.has(x))})};l.append(c,n);w.append(l)});
+  const lab=el("div"), cells=el("div",null,"cells");
+  const paint=()=>{const v=Number(cur().i)||0;lab.textContent=`我的情緒強度：${v}/10${v===10?"　🔥 情緒很強":""}`;[...cells.children].forEach((b,j)=>b.classList.toggle("on",j<v))};
+  for(let j=1;j<=10;j++){const b=el("button");b.setAttribute("aria-label","強度 "+j);b.disabled=!ready;b.onclick=()=>{updDay({i:(Number(cur().i)||0)===j?j-1:j});paint()};cells.append(b)}
+  paint();
+  const rw=el("div",null,"chks");
+  ["能","不能","一部分能"].forEach(n=>{const l=el("label",null,"chk"),r=el("input");r.type="radio";r.name="ctl";r.checked=cur().k===n;r.disabled=!ready;r.onchange=()=>updDay({k:n});l.append(r,n);rw.append(l)});
+  box.append(el("strong","💗 我感受什麼"),el("div","現在的心情（可複選）"),w,lab,cells,el("div","這件事我能控制嗎？"),rw);return box}
+const wd=date=>{const d=new Date(date+"T12:00");return `${d.getMonth()+1}/${d.getDate()}（週${"日一二三四五六"[d.getDay()]}）`};
+const ttl=x=>{const t=(x.a||x.b||x.c||(Array.isArray(x.e)?x.e.join("、"):"")||"").split("\n")[0].trim();return t.length>16?t.slice(0,16)+"…":t};
+function diaryList(){
+  $("dSubmit").textContent=dget(who,sel).s?"✅ 更新提交":"📤 提交日記";
+  const items=Object.entries(diary).filter(([id])=>id.startsWith(KIDS[who]+"_")).flatMap(([id,v])=>Object.entries(v.days||{}).filter(([,x])=>x&&x.s&&wrote(x)).map(([dd])=>id.split("_")[1]+"-"+dd)).sort().reverse();
+  $("dListT").textContent=`📖 ${KIDS[who]} 的日記（${items.length} 篇）`;
+  $("dList").replaceChildren(...(items.length?items.map(date=>{
+    const b=btn("",()=>{reading=date;sel=date;render();scrollTo(0,0)});b.className="dli";b.append(`${wd(date)}　${ttl(dget(who,date))}`);return b}):[el("div","提交後的日記會整理成一篇文章，顯示在這裡。")]));
+}
+function renderRead(){
+  const x=dget(who,reading), a=color(el("div",null,"art"),who), dd=reading.slice(8), id=KIDS[who]+"_"+reading.slice(0,7);
+  a.append(el("h3",wd(reading)+"　"+KIDS[who]));
+  FIELDS.length;{const feel=[Array.isArray(x.e)&&x.e.length?"情緒："+x.e.join("、"):"",Number(x.i)?`強度：${"●".repeat(x.i)}${"○".repeat(10-x.i)} ${x.i}/10${x.i===10?"（情緒很強）":""}`:"",x.k?"這件事我能控制嗎？"+x.k:"",x.b||""].filter(Boolean).join("\n");
+    [["😮 發生什麼",x.a],["💗 我感受什麼",feel],["👩 媽媽處理的方式",x.c]].forEach(([l,t])=>{if(t)a.append(el("p",l,"lab"),el("p",t))})}
+  const nav=el("div",null,"nav");
+  nav.append(btn("← 返回",()=>{reading="";ask="";render()}),btn("✏️ 修改",()=>{reading="";render();scrollTo(0,0)}),btn(ask==="del"?"再按一次刪除":"🗑 刪除",()=>{
+    if(ask!=="del"){ask="del";return render()}
+    const days={...(diary[id]?.days||{})};delete days[dd];diary[id]={days};save("diary",id,{days});reading="";ask="";render()}));
+  $("dRead").replaceChildren(nav,a);
+}
+$("dSubmit").onclick=()=>{
+  if(!ready)return;
+  const v=[...$("dForm").querySelectorAll("textarea")].map(t=>t.value.trim());
+  if(!v.some(Boolean)&&!wrote(dget(who,sel))){$("dSubmit").textContent="請至少寫一格再提交喜";return}
+  const id=KIDS[who]+"_"+sel.slice(0,7), days={...(diary[id]?.days||{}),[sel.slice(8)]:{...dget(who,sel),a:v[0],c:v[1],s:Date.now()}};
+  diary[id]={days};save("diary",id,{days});reading=sel;render();scrollTo(0,0)};
+function diaryMeta(){
+  const Y=view.getFullYear(),M=view.getMonth(),mk=Y+"-"+pad(M+1);
+  $("dKids").replaceChildren(...KIDS.map((n,k)=>{const b=color(btn("",()=>{who=k;ask="";render()}),k);b.className="kid";b.setAttribute("aria-pressed",who===k);b.append(n,el("b",dcount(k,mk)),"📒 本月寫了幾天");return b}));
+  return;
+  $("dMonth").textContent=`${Y} 年 ${M+1} 月　${KIDS[who]}`;
+  const cells=[..."日一二三四五六"].map(w=>el("small",w));
+  for(let i=0;i<view.getDay();i++)cells.push(el("span"));
+  for(let n=1;n<=new Date(Y,M+1,0).getDate();n++){
+    const date=mk+"-"+pad(n), x=btn("",()=>{sel=date;render();$("dTitle").scrollIntoView()});
+    x.className="day"+(date===sel?" sel":"");x.style.minHeight="48px";x.append(el("span",n),el("i",wrote(dget(who,date))?"💗":""));cells.push(x)}
+  $("dCal").replaceChildren(...cells);
+}
+function renderDiary(){
+  $("dRead").hidden=!reading;$("dWrite").hidden=!!reading;
+  if(reading)return renderRead();
+  const [,m,d]=sel.split("-").map(Number);
+  $("dTitle").textContent=`${m} 月 ${d} 日　${KIDS[who]} 的情緒日記`;
+  diaryMeta();diaryList();
+  const f=$("dForm"), tag=who+sel;
+  if(f.dataset.k===tag&&f.contains(document.activeElement))return;
+  f.dataset.k=tag;
+  f.replaceChildren(...FIELDS.map(([key,label,ph])=>{
+    if(key==="b")return feelBox();
+    const box=color(el("div",null,"box"),who), t=el("textarea");box.style.cssText+=";border-color:var(--c);border-style:solid;margin-bottom:10px";
+    t.value=dget(who,sel)[key]||"";t.placeholder=ph;t.maxLength=1000;t.disabled=!ready;t.setAttribute("aria-label",label);
+    t.onchange=()=>{const id=KIDS[who]+"_"+sel.slice(0,7), days={...(diary[id]?.days||{}),[sel.slice(8)]:{...dget(who,sel),[key]:t.value.trim()}};diary[id]={days};save("diary",id,{days});diaryMeta()};
+    box.append(el("strong",label),t);return box}));
+}
+$("gprev").onclick=()=>moveDay(-1);$("gnext").onclick=()=>moveDay(1);$("gtoday").onclick=()=>moveDay(0);
 const KZ=1400;
 const kzList=k=>Object.entries(redeems).filter(([,v])=>v.gift==="kz"&&v.kid===k);
 const money=k=>payDays(k)-KZ*kzList(k).length;
@@ -156,11 +250,12 @@ const moveDay=n=>{const d=new Date(sel+"T12:00");if(n)d.setDate(d.getDate()+n);c
 $("dprev").onclick=()=>moveDay(-1);$("dnext").onclick=()=>moveDay(1);$("dtoday").onclick=()=>moveDay(0);
 $("mprev").onclick=()=>{view.setMonth(view.getMonth()-1);render()};
 $("mnext").onclick=()=>{view.setMonth(view.getMonth()+1);render()};
-[1,2].forEach(i=>$("t"+i).onclick=()=>{[1,2].forEach(j=>{$("p"+j).hidden=i!==j;$("t"+j).setAttribute("aria-pressed",i===j)});$("head").textContent=`🌸 ${i===1?"評量積分集點簿":"職業體驗＊薪水集點簿"} 🎀`;scrollTo(0,0)});
+[1,2,3].forEach(i=>$("t"+i).onclick=()=>{[1,2,3].forEach(j=>{$("p"+j).hidden=i!==j;$("t"+j).setAttribute("aria-pressed",i===j)});$("head").textContent=`🌸 ${["評量積分集點簿","職業體驗＊薪水集點簿","情緒日記"][i-1]} 🎀`;scrollTo(0,0)});
 
 const SUBJ=[["c","📖 國語"],["m","🔢 數學"],["o","未分科"]];
+const EXAM=[["d","📄 考卷 90 分以下（3 分/張）"],["a","📝 考卷 90～99 分（5 分/張）"],["b","💯 考卷 100 分（6 分/張）"]];
 const part=(v,s)=>Number(v&&typeof v==="object"?v[s]:s==="o"?v:0)||0;
-const total=v=>SUBJ.reduce((a,[s])=>a+part(v,s),0);
+const total=v=>SUBJ.reduce((a,[s])=>a+part(v,s),0)+3*part(v,"d")+5*part(v,"a")+6*part(v,"b");
 const dayVal=(k,date)=>months[KIDS[k]+"_"+date.slice(0,7)]?.days?.[date.slice(8)];
 const pts=(k,date)=>total(dayVal(k,date));
 const subj=(k,m,s)=>Object.values(months[KIDS[k]+"_"+m]?.days||{}).reduce((a,v)=>a+part(v,s),0);
@@ -168,7 +263,7 @@ const earned=(k,m)=>Object.entries(months).filter(([id])=>id.startsWith(KIDS[k]+
 const balance=k=>earned(k)-Object.values(redeems).reduce((s,r)=>s+(r.kid===k&&!FREE.includes(r.gift)?GIFTS[r.gift]?.[1]||0:0),0);
 
 function save(col,id,val){
-  if(!db){try{localStorage.setItem(LS,JSON.stringify({months,redeems,chores}))}catch(e){$("msg").textContent="這個瀏覽器無法儲存，關閉後紀錄會消失。"}return}
+  if(!db){try{localStorage.setItem(LS,JSON.stringify({months,redeems,chores,diary}))}catch(e){$("msg").textContent="這個瀏覽器無法儲存，關閉後紀錄會消失。"}return}
   const p=col+"/"+id; pending[p]=(pending[p]||0)+1; $("msg").textContent="儲存中…";
   chain=chain.then(()=>val?db.doc(p).set(val):db.doc(p).delete())
     .then(()=>$("msg").textContent="已儲存")
@@ -178,7 +273,7 @@ function save(col,id,val){
 function setPts(k,s,n){
   if(!ready)return;
   const id=KIDS[k]+"_"+sel.slice(0,7);
-  const old=dayVal(k,sel), val=Object.fromEntries(SUBJ.map(([x])=>[x,part(old,x)]));
+  const old=dayVal(k,sel), val=Object.fromEntries([...SUBJ,...EXAM].map(([x])=>[x,part(old,x)]));
   val[s]=Math.max(0,Math.min(999,Math.floor(n)||0));
   const days={...(months[id]?.days||{}),[sel.slice(8)]:val};
   months[id]={days}; save("records",id,{days}); render();
@@ -188,7 +283,7 @@ function btn(text,fn,off){const b=el("button",text);b.onclick=fn;b.disabled=!!of
 const color=(e,k)=>(e.style.setProperty("--c",`var(--k${k})`),e);
 
 function render(){
-  renderPay();
+  renderPay();renderDiary();
   $("kids").replaceChildren(...KIDS.map((n,k)=>{
     const b=color(btn("",()=>{who=k;ask="";render()}),k);b.className="kid";b.setAttribute("aria-pressed",who===k);
     b.append(FACE[k]+" "+n,el("b",balance(k)),"⭐ 可用積分");return b}));
@@ -196,7 +291,7 @@ function render(){
   $("dayTitle").textContent=`${m} 月 ${d} 日評量頁數（1 頁 = 1 分）`;
   $("entry").replaceChildren(...KIDS.map((n,k)=>{
     const box=color(el("div"),k), name=el("strong",`${FACE[k]} ${n}　當天 ${pts(k,sel)} 分`);name.style.color="var(--c)";box.append(name);
-    SUBJ.forEach(([s,label])=>{
+    [...SUBJ,...EXAM].forEach(([s,label])=>{
       const v=part(dayVal(k,sel),s);
       if(s==="o"&&!v)return;
       const r=el("div",null,"row"), i=el("input");
@@ -216,8 +311,8 @@ function render(){
     KIDS.forEach((_,k)=>b.append(color(el("i",pts(k,date)||""),k)));cells.push(b)}
   $("cal").replaceChildren(...cells);
   $("sum").replaceChildren(el("div","本月合計（月曆每格由上到下：Julian、hanna、jasmine）"),...KIDS.map((n,k)=>{
-    const [c,m,o]=SUBJ.map(([x])=>subj(k,mk,x));
-    const s=color(el("div",`${n}：${c+m+o} 分（國語 ${c}、數學 ${m}${o?`、未分科 ${o}`:""}）`),k);s.style.color="var(--c)";return s}));
+    const [c,m,o]=SUBJ.map(([x])=>subj(k,mk,x)),[ed,ea,eb]=EXAM.map(([x])=>subj(k,mk,x));
+    const s=color(el("div",`${n}：${c+m+o+3*ed+5*ea+6*eb} 分（國語 ${c}、數學 ${m}${o?`、未分科 ${o}`:""}、考卷 ${ed+ea+eb} 張）`),k);s.style.color="var(--c)";return s}));
 
   const have=balance(who);
   $("shopTitle").textContent=`${KIDS[who]} 兌換獎勵`;
@@ -245,7 +340,7 @@ $("next").onclick=()=>{view.setMonth(view.getMonth()+1);render()};
   render();
   try{db=window.claude?await window.claude.use("db"):null}catch(e){db=null}
   if(!db){
-    try{const s=JSON.parse(localStorage.getItem(LS));if(s){months=s.months||{};redeems=s.redeems||{};chores=s.chores||{}}}catch(e){}
+    try{const s=JSON.parse(localStorage.getItem(LS));if(s){months=s.months||{};redeems=s.redeems||{};chores=s.chores||{};diary=s.diary||{}}}catch(e){}
     ready=true;$("msg").textContent="紀錄只存在這台裝置的瀏覽器。";return render();
   }
   const got={};
@@ -255,10 +350,10 @@ $("next").onclick=()=>{view.setMonth(view.getMonth()+1);render()};
     s.docs.forEach(d=>{seen.add(d.id);if(!pending[col+"/"+d.id])target[d.id]={...d.data()}});
     Object.keys(target).forEach(id=>{if(!seen.has(id)&&!pending[col+"/"+id])delete target[id]});
     if(!s.metadata?.fromCache)got[col]=true;
-    if(!ready&&got.records&&got.redeems&&got.chores){ready=true;clearTimeout(timer);$("msg").textContent=""}
+    if(!ready&&got.records&&got.redeems&&got.chores&&got.diary){ready=true;clearTimeout(timer);$("msg").textContent=""}
     render();
   },()=>$("msg").textContent="無法讀取紀錄，請重新整理頁面。");
-  watch("records",months);watch("redeems",redeems);watch("chores",chores);
+  watch("records",months);watch("redeems",redeems);watch("chores",chores);watch("diary",diary);
 })();
 </script>
 </body>
