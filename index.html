@@ -51,6 +51,12 @@ button{border:2px solid var(--line);border-radius:999px}
 .day{border:2px solid color-mix(in srgb,var(--line) 55%,transparent);border-radius:12px}.day.sel{border:3px solid var(--ink)}
 .bar{height:10px;border:1px solid var(--line);border-radius:9px}
 .tabs{border-top:3px solid var(--line)}
+:root.or{--bg:#fff3e0;--card:#fffdf8;--ink:#5a3a1a;--mute:#8d6a45;--line:#f5b971;--k0:#e0720f;--k1:#e0720f;--k2:#e0720f}
+:root.or #dSubmit{background:#f08a24;border-color:#f08a24}
+:root.or .tabs [aria-pressed=true]{background:#ffe2b8;color:#5a3a1a}
+:root.yl{--bg:#fff8d6;--card:#fffef6;--ink:#4d3d0a;--mute:#86701f;--line:#f2cf4d}
+:root.yl .check input{accent-color:#e0a800}
+:root.yl .tabs [aria-pressed=true]{background:#ffeb99;color:#4d3d0a}
 #dSubmit{width:100%;padding:12px;font-size:1.1rem;background:#e8649a;color:#fff;border-color:#e8649a;margin-bottom:4px}
 .dli{display:block;width:100%;text-align:left;margin-bottom:8px;border-radius:16px;padding:10px 14px}
 .art{background-color:var(--card);border:3px solid var(--line);border-radius:22px;padding:0 16px;margin-top:10px;background-image:repeating-linear-gradient(transparent 0 31px,color-mix(in srgb,var(--line) 45%,transparent) 31px 32px);line-height:32px;font-size:1.05rem;overflow-wrap:anywhere}
@@ -171,13 +177,43 @@ function diaryList(){
   $("dList").replaceChildren(...(items.length?items.map(date=>{
     const b=btn("",()=>{reading=date;sel=date;render();scrollTo(0,0)});b.className="dli";b.append(`${wd(date)}　${ttl(dget(who,date))}`);return b}):[el("div","提交後的日記會整理成一篇文章，顯示在這裡。")]));
 }
+function secs(x){
+  const feel=[Array.isArray(x.e)&&x.e.length?"情緒："+x.e.join("、"):"",Number(x.i)?`強度：${"●".repeat(x.i)}${"○".repeat(10-x.i)} ${x.i}/10${x.i===10?"（情緒很強）":""}`:"",x.k?"這件事我能控制嗎？"+x.k:"",x.b||""].filter(Boolean).join("\n");
+  return [["😮 發生什麼",x.a],["💗 我感受什麼",feel],["👩 媽媽處理的方式",x.c]].filter(s=>s[1]);
+}
+async function diaryCanvas(date){
+  try{await document.fonts.load("32px Huninn")}catch(e){}
+  const x=dget(who,date),W=1080,P=72,LH=60,F='"Huninn","PingFang TC","Microsoft JhengHei",sans-serif',col="#d9680b";
+  const c=document.createElement("canvas"),g=c.getContext("2d");g.font=`38px ${F}`;
+  const wrap=t=>t.split("\n").flatMap(p=>{const o=[];let s="";for(const ch of p){if(g.measureText(s+ch).width>W-2*P&&s){o.push(s);s=ch}else s+=ch}o.push(s);return o});
+  const L=[[wd(date)+"　"+KIDS[who],col,1]];
+  for(const [l,t] of secs(x))L.push(["",0,0],[l,col,1],...wrap(t).map(s=>[s,"#5a3a1a",0]));
+  const H=(L.length+1)*LH+40;c.width=W;c.height=H;
+  g.fillStyle="#fffdf8";g.fillRect(0,0,W,H);
+  g.strokeStyle="rgba(245,185,113,.7)";g.lineWidth=2;
+  for(let i=0;i<=L.length;i++){const y=20+(i+1)*LH-4;g.beginPath();g.moveTo(P/2,y);g.lineTo(W-P/2,y);g.stroke()}
+  g.strokeStyle="#f5b971";g.lineWidth=14;g.strokeRect(7,7,W-14,H-14);
+  L.forEach(([s,k,b],i)=>{g.font=`${b?"bold ":""}${b&&i===0?44:38}px ${F}`;g.fillStyle=k||"#5a3a1a";g.fillText(s,P,20+(i+1)*LH-18)});
+  return c;
+}
+async function shareDiary(){
+  const date=reading, name=`情緒日記-${KIDS[who]}-${date}.png`;
+  const c=await diaryCanvas(date), blob=await new Promise(r=>c.toBlob(r,"image/png"));
+  const file=new File([blob],name,{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==="AbortError")return}}
+  let dl=null;try{dl=await window.claude?.use("downloads")}catch(e){}
+  if(dl){try{await dl.save({filename:name,data:blob});return}catch(e){if(e.code==="declined")return}}
+  const o=el("div"), im=el("img");o.style.cssText="position:fixed;inset:0;z-index:99;background:#fff3e0;overflow:auto;padding:16px;text-align:center";
+  im.src=c.toDataURL("image/png");im.alt=name;im.style.cssText="max-width:100%;border-radius:12px";
+  const t=el("p","長按圖片即可儲存或分享"), b=btn("關閉",()=>o.remove());o.append(t,im,el("p"),b);document.body.append(o);
+}
 function renderRead(){
   const x=dget(who,reading), a=color(el("div",null,"art"),who), dd=reading.slice(8), id=KIDS[who]+"_"+reading.slice(0,7);
   a.append(el("h3",wd(reading)+"　"+KIDS[who]));
   FIELDS.length;{const feel=[Array.isArray(x.e)&&x.e.length?"情緒："+x.e.join("、"):"",Number(x.i)?`強度：${"●".repeat(x.i)}${"○".repeat(10-x.i)} ${x.i}/10${x.i===10?"（情緒很強）":""}`:"",x.k?"這件事我能控制嗎？"+x.k:"",x.b||""].filter(Boolean).join("\n");
     [["😮 發生什麼",x.a],["💗 我感受什麼",feel],["👩 媽媽處理的方式",x.c]].forEach(([l,t])=>{if(t)a.append(el("p",l,"lab"),el("p",t))})}
   const nav=el("div",null,"nav");
-  nav.append(btn("← 返回",()=>{reading="";ask="";render()}),btn("✏️ 修改",()=>{reading="";render();scrollTo(0,0)}),btn(ask==="del"?"再按一次刪除":"🗑 刪除",()=>{
+  nav.append(btn("← 返回",()=>{reading="";ask="";render()}),btn("✏️ 修改",()=>{reading="";render();scrollTo(0,0)}),btn("📤 分享",shareDiary),btn(ask==="del"?"再按一次刪除":"🗑 刪除",()=>{
     if(ask!=="del"){ask="del";return render()}
     const days={...(diary[id]?.days||{})};delete days[dd];diary[id]={days};save("diary",id,{days});reading="";ask="";render()}));
   $("dRead").replaceChildren(nav,a);
@@ -263,7 +299,7 @@ const moveDay=n=>{const d=new Date(sel+"T12:00");if(n)d.setDate(d.getDate()+n);c
 $("dprev").onclick=()=>moveDay(-1);$("dnext").onclick=()=>moveDay(1);$("dtoday").onclick=()=>moveDay(0);
 $("mprev").onclick=()=>{view.setMonth(view.getMonth()-1);render()};
 $("mnext").onclick=()=>{view.setMonth(view.getMonth()+1);render()};
-[1,2,3].forEach(i=>$("t"+i).onclick=()=>{[1,2,3].forEach(j=>{$("p"+j).hidden=i!==j;$("t"+j).setAttribute("aria-pressed",i===j)});$("head").textContent=`🌸 ${["評量積分集點簿","職業體驗＊薪水集點簿","情緒日記"][i-1]} 🎀`;scrollTo(0,0)});
+[1,2,3].forEach(i=>$("t"+i).onclick=()=>{[1,2,3].forEach(j=>{$("p"+j).hidden=i!==j;$("t"+j).setAttribute("aria-pressed",i===j)});$("head").textContent=`${i===3?"🧡":i===2?"🌟":"🌸"} ${["評量積分集點簿","職業體驗＊薪水集點簿","情緒日記"][i-1]} ${i===3?"🍊":i===2?"💰":"🎀"}`;document.documentElement.classList.toggle("or",i===3);document.documentElement.classList.toggle("yl",i===2);scrollTo(0,0)});
 
 const SUBJ=[["c","📖 國語"],["m","🔢 數學"],["o","未分科"]];
 const EXAM=[["d","📄 考卷 90 分以下（3 分/張）"],["a","📝 考卷 90～99 分（5 分/張）"],["b","💯 考卷 100 分（6 分/張）"]];
